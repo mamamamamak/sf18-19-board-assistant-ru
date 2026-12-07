@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "SF18/19 Board Assistant",
+  "version": "1.2.1",
+  "version_name": "1.2.1-alpha",
+  "description": "Stockfish 18/19 WASM board overlay for Chess.com & Lichess (Alpha)",
+  "permissions": [
+    "offscreen",
+    "storage"
+  ],
+  "host_permissions": [
+    "*://*.chess.com/*",
+    "*://*.lichess.org/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.chess.com/*",
+        "*://*.lichess.org/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "engine/*"
+      ],
+      "matches": [
+        "*://*.chess.com/*",
+        "*://*.lichess.org/*"
+      ]
+    }
+  ]
+}

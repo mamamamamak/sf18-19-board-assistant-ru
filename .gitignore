@@ -1,0 +1,4 @@
+chess-ext/engine/*.wasm
+node_modules/
+_tmp*/
+*.log

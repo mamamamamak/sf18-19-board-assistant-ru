@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --card: #13151d;
+      --card-hover: #181b25;
+      --border: #232736;
+      --text: #eef1f7;
+      --muted: #8b92a8;
+      --accent: #00dc82;
+      --cyan: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      width: 296px;
+      margin: 0;
+      padding: 0 12px 12px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+      font-size: 12.5px;
+    }
+    .top-bar {
+      height: 3px;
+      margin: 0 -12px 10px;
+      background: linear-gradient(90deg, var(--accent), var(--cyan));
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 13.5px;
+      letter-spacing: -0.01em;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+    .ver-badge {
+      font-family: monospace;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(0, 220, 130, 0.1);
+      color: var(--accent);
+      border: 1px solid rgba(0, 220, 130, 0.35);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 11px;
+      margin-bottom: 8px;
+      transition: border-color 0.15s ease;
+    }
+    .card:hover {
+      border-color: #2f3548;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .row:last-child { margin-bottom: 0; }
+    select {
+      background: #1b1e29;
+      color: var(--text);
+      border: 1px solid #2e3345;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      outline: none;
+      cursor: pointer;
+    }
+    select:focus {
+      border-color: var(--accent);
+    }
+    input[type="checkbox"] {
+      appearance: none;
+      width: 36px;
+      height: 19px;
+      background: #232736;
+      border-radius: 999px;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      border: 1px solid #2e3345;
+      flex-shrink: 0;
+    }
+    input[type="checkbox"]::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #9ca3b8;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    input[type="checkbox"]:checked {
+      background: rgba(0, 220, 130, 0.25);
+      border-color: var(--accent);
+    }
+    input[type="checkbox"]:checked::after {
+      transform: translateX(17px);
+      background: var(--accent);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      margin: 4px 0 7px;
+      cursor: pointer;
+    }
+    .val {
+      color: var(--accent);
+      font-family: monospace;
+      font-weight: 700;
+      background: rgba(0, 220, 130, 0.1);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 11.5px;
+    }
+    details {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+    }
+    summary {
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      color: #facc15;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    summary::after {
+      content: '▾';
+      font-size: 11px;
+      color: var(--muted);
+    }
+    details[open] summary {
+      margin-bottom: 10px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--border);
+    }
+    .btn {
+      width: 100%;
+      padding: 9px 12px;
+      background: linear-gradient(135deg, rgba(0, 220, 130, 0.16), rgba(56, 189, 248, 0.12));
+      color: var(--text);
+      border: 1px solid rgba(0, 220, 130, 0.35);
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar"></div>
+  <div class="header">
+    <div class="brand">
+      <span class="dot"></span>
+      <span>SF18/19 Assistant</span>
+    </div>
+    <span class="ver-badge" id="verBadge">v1.2.1-alpha</span>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <label for="enabled" data-i18n="enabled">Enabled</label>
+      <input type="checkbox" id="enabled">
+    </div>
+    <div class="row">
+      <label for="engine" data-i18n="engine">Engine</label>
+      <select id="engine">
+        <option value="18">Stockfish 18</option>
+        <option value="19">Stockfish 19</option>
+      </select>
+    </div>
+    <div class="row">
+      <label for="lang" data-i18n="lang">Language</label>
+      <select id="lang">
+        <option value="en">English</option>
+        <option value="ru">Русский</option>
+        <option value="es">Español</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <label for="autoMove" data-i18n="autoMove">Auto-move</label>
+      <input type="checkbox" id="autoMove">
+    </div>
+    <div class="row">
+      <label for="bulletMode" data-i18n="bulletMode">Bullet mode</label>
+      <input type="checkbox" id="bulletMode">
+    </div>
+    <div class="row">
+      <label for="showEval" data-i18n="showEval">Show Eval</label>
+      <input type="checkbox" id="showEval">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <label for="humanMode" data-i18n="humanMode">Anti-ban / Humanizer</label>
+      <input type="checkbox" id="humanMode">
+    </div>
+    <div class="row" style="margin-bottom:2px;">
+      <label for="targetElo" data-i18n="targetElo">Target Elo</label>
+      <span class="val" id="targetEloVal">1800</span>
+    </div>
+    <input type="range" id="targetElo" min="1350" max="2600" step="50">
+  </div>
+
+  <div class="card">
+    <div class="row" style="margin-bottom:2px;">
+      <label for="movetime" data-i18n="movetime">Movetime (ms)</label>
+      <span class="val" id="movetimeVal">350</span>
+    </div>
+    <input type="range" id="movetime" min="100" max="2000" step="50">
+    <div class="row" style="margin-bottom:2px;margin-top:2px;">
+      <label for="depth" data-i18n="depth">Fixed Depth (0 = time)</label>
+      <span class="val" id="depthVal">0</span>
+    </div>
+    <input type="range" id="depth" min="0" max="22" step="1">
+  </div>
+
+  <details>
+    <summary data-i18n="experimental">Alpha Lab (unstable)</summary>
+    <div class="row">
+      <label for="multiPv2" data-i18n="multiPv2">MultiPV (2 arrows)</label>
+      <input type="checkbox" id="multiPv2">
+    </div>
+    <div class="row">
+      <label for="multiPv3" data-i18n="multiPv3">MultiPV (3 arrows)</label>
+      <input type="checkbox" id="multiPv3">
+    </div>
+    <div class="row">
+      <label for="showThreat" data-i18n="showThreat">Opponent reply</label>
+      <input type="checkbox" id="showThreat">
+    </div>
+    <div class="row">
+      <label for="evalBar" data-i18n="evalBar">Eval Bar</label>
+      <input type="checkbox" id="evalBar">
+    </div>
+    <div class="row">
+      <label for="squareHighlight" data-i18n="squareHighlight">Square highlight</label>
+      <input type="checkbox" id="squareHighlight">
+    </div>
+    <div class="row">
+      <label for="liveStream" data-i18n="liveStream">Live stream depth</label>
+      <input type="checkbox" id="liveStream">
+    </div>
+    <div class="row">
+      <label for="endgameTurbo" data-i18n="endgameTurbo">Endgame depth 14</label>
+      <input type="checkbox" id="endgameTurbo">
+    </div>
+    <div class="row">
+      <label for="soundPing" data-i18n="soundPing">Mate sound ping</label>
+      <input type="checkbox" id="soundPing">
+    </div>
+    <div class="row">
+      <label for="premoveBeta" data-i18n="premoveBeta">Auto-premove (beta)</label>
+      <input type="checkbox" id="premoveBeta">
+    </div>
+    <div class="row">
+      <label for="humanizeDelay" data-i18n="humanizeDelay">Auto-move jitter</label>
+      <input type="checkbox" id="humanizeDelay">
+    </div>
+  </details>
+
+  <button class="btn" id="openHelp" data-i18n="help">Help / About</button>
+  <script src="popup.js"></script>
+</body>
+</html>

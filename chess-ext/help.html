@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>SF18/19 Board Assistant — Help / Справка</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #121216;
+      color: #e4e4e7;
+      font-family: system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      color: #00dc82;
+    }
+    .tabs button {
+      background: #1f1f27;
+      color: #e4e4e7;
+      border: 1px solid #32323e;
+      border-radius: 5px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-weight: 600;
+      margin-left: 6px;
+    }
+    .tabs button.active {
+      background: #00dc82;
+      color: #101216;
+      border-color: #00dc82;
+    }
+    .card {
+      background: #1a1a21;
+      border: 1px solid #2b2b36;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      color: #f4f4f5;
+    }
+    ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+    li {
+      margin-bottom: 8px;
+    }
+    b {
+      color: #00dc82;
+    }
+    .exp b {
+      color: #facc15;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <h1 id="pageTitle">SF18/19 Board Assistant</h1>
+      <div class="tabs">
+        <button id="btnRu">Русский</button>
+        <button id="btnEn">English</button>
+      </div>
+    </div>
+
+    <div id="contentRu">
+      <div class="card">
+        <h2>О программе</h2>
+        <p style="margin:0;">
+          Локальное расширение для Chess.com и Lichess на базе однопоточных WASM-сборок Stockfish 18 и Stockfish 19.
+          Движок работает полностью офлайн в offscreen-воркере браузера, читает текущую позицию с доски и рисует SVG-подсказку поверх неё.
+        </p>
+      </div>
+      <div class="card">
+        <h2>Основные настройки</h2>
+        <ul>
+          <li><b>Enabled (Включено)</b> — главный переключатель сканирования доски и отрисовки стрелки.</li>
+          <li><b>Engine (Движок)</b> — выбор между Stockfish 18 (стоит по умолчанию) и Stockfish 19.</li>
+          <li><b>Language (Язык)</b> — язык интерфейса настроек (English, Русский, Español).</li>
+          <li><b>Auto-move (Автоход)</b> — автоматически кликает по клеткам лучшего хода в твой ход (по умолчанию выключен).</li>
+          <li><b>Bullet mode (Режим пули)</b> — режим минимальной задержки для пули: дебаунс 25 мс, ограничение расчёта до 70 мс и быстрые клики автохода (20 мс).</li>
+          <li><b>Show Eval (Показывать оценку)</b> — бейдж оценки позиции в пешках или матовых ходах (например, +1.25 или M+3) в углу доски.</li>
+          <li><b>Movetime (ms)</b> — время на расчёт одного хода в миллисекундах (100–2000 мс).</li>
+          <li><b>Fixed Depth</b> — фиксированная глубина перебора (если 0, используется время Movetime).</li>
+        </ul>
+      </div>
+      <div class="card exp">
+        <h2>Экспериментальные настройки</h2>
+        <ul>
+          <li><b>MultiPV (2 стрелки)</b> — включает расчёт двух лучших линий: основная рисуется зелёной стрелкой, альтернативная — более тонкой голубой.</li>
+          <li><b>Ответ соперника</b> — рисует пунктирной оранжевой стрелкой ожидаемый лучший ответ соперника после твоего лучшего хода.</li>
+          <li><b>Рандом-задержка</b> — добавляет случайную паузу 40–160 мс перед кликами автохода.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="contentEn" style="display:none;">
+      <div class="card">
+        <h2>About</h2>
+        <p style="margin:0;">
+          Local Chess.com &amp; Lichess assistant powered by single-threaded Stockfish 18 and Stockfish 19 WASM builds.
+          The engine runs offline inside a browser offscreen worker, reads the board state from the DOM, and renders an SVG overlay.
+        </p>
+      </div>
+      <div class="card">
+        <h2>Main Settings</h2>
+        <ul>
+          <li><b>Enabled</b> — master switch for board observation and overlay rendering.</li>
+          <li><b>Engine</b> — switch between Stockfish 18 (default) and Stockfish 19.</li>
+          <li><b>Language</b> — popup UI language (English, Русский, Español).</li>
+          <li><b>Auto-move</b> — automatically clicks the best move squares on your turn (disabled by default).</li>
+          <li><b>Bullet mode</b> — ultra-low latency mode for bullet games: 25 ms debounce, 70 ms search cap, and 20 ms click delay.</li>
+          <li><b>Show Eval</b> — displays centipawn or mate evaluation badge (e.g. +1.25 or M+3) in the board corner.</li>
+          <li><b>Movetime (ms)</b> — engine search time budget per position (100–2000 ms).</li>
+          <li><b>Fixed Depth</b> — fixed search depth (0 = use Movetime instead).</li>
+        </ul>
+      </div>
+      <div class="card exp">
+        <h2>Experimental Settings</h2>
+        <ul>
+          <li><b>MultiPV (2 arrows)</b> — calculates top 2 lines: best move in green, second-best alternative as a thinner blue arrow.</li>
+          <li><b>Opponent reply</b> — draws a dashed orange arrow showing the opponent's expected best response to your top move.</li>
+          <li><b>Auto-move jitter</b> — adds a random 40–160 ms delay before auto-move clicks.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <script src="help.js"></script>
+</body>
+</html>
