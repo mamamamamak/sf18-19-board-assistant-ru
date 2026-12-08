@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "SF18/19 Board Assistant",
   "version": "1.2.1",
-  "version_name": "1.2.1-alpha",
-  "description": "Stockfish 18/19 WASM board overlay for Chess.com & Lichess (Alpha)",
+  "version_name": "1.2.1-beta",
+  "description": "Stockfish 18/19 WASM board overlay for Chess.com & Lichess (Beta)",
   "permissions": [
     "offscreen",
     "storage"

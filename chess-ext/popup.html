@@ -54,10 +54,22 @@
       font-size: 11px;
       padding: 2px 8px;
       border-radius: 999px;
-      background: rgba(0, 220, 130, 0.1);
-      color: var(--accent);
-      border: 1px solid rgba(0, 220, 130, 0.35);
+      background: linear-gradient(135deg, rgba(0, 220, 130, 0.14), rgba(56, 189, 248, 0.14));
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.45);
     }
+    input[type="color"] {
+      appearance: none;
+      width: 34px;
+      height: 22px;
+      border: 1px solid #30364a;
+      border-radius: 6px;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; }
+    input[type="color"]::-webkit-color-swatch { border: none; border-radius: 4px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -187,7 +199,7 @@
       <span class="dot"></span>
       <span>SF18/19 Assistant</span>
     </div>
-    <span class="ver-badge" id="verBadge">v1.2.1-alpha</span>
+    <span class="ver-badge" id="verBadge">v1.2.1-beta</span>
   </div>
 
   <div class="card">
@@ -225,6 +237,10 @@
       <label for="showEval" data-i18n="showEval">Show Eval</label>
       <input type="checkbox" id="showEval">
     </div>
+    <div class="row">
+      <label for="arrowColor" data-i18n="arrowColor">Arrow color</label>
+      <input type="color" id="arrowColor" value="#00dc82">
+    </div>
   </div>
 
   <div class="card">
@@ -253,7 +269,7 @@
   </div>
 
   <details>
-    <summary data-i18n="experimental">Alpha Lab (unstable)</summary>
+    <summary data-i18n="experimental">Beta Lab (preview)</summary>
     <div class="row">
       <label for="multiPv2" data-i18n="multiPv2">MultiPV (2 arrows)</label>
       <input type="checkbox" id="multiPv2">

@@ -6,6 +6,7 @@ const DEFAULTS = {
   bulletMode: false,
   humanMode: false,
   targetElo: 1800,
+  arrowColor: '#00dc82',
   multiPv2: false,
   multiPv3: false,
   showThreat: false,
@@ -29,11 +30,12 @@ const I18N = {
     autoMove: 'Auto-move',
     bulletMode: 'Bullet mode',
     showEval: 'Show Eval',
+    arrowColor: 'Arrow color',
     humanMode: 'Anti-ban / Humanizer',
     targetElo: 'Target Elo',
     movetime: 'Movetime (ms)',
     depth: 'Fixed Depth (0 = time)',
-    experimental: 'Alpha Lab (unstable)',
+    experimental: 'Beta Lab (preview)',
     multiPv2: 'MultiPV (2 arrows)',
     multiPv3: 'MultiPV (3 arrows)',
     showThreat: 'Opponent reply',
@@ -53,11 +55,12 @@ const I18N = {
     autoMove: 'Автоход',
     bulletMode: 'Режим пули',
     showEval: 'Показывать оценку',
+    arrowColor: 'Цвет стрелки',
     humanMode: 'Анти-бан / Хьюманайзер',
     targetElo: 'Целевой Elo',
     movetime: 'Время хода (мс)',
     depth: 'Глубина (0 = время)',
-    experimental: 'Альфа-лаб (нестабильно)',
+    experimental: 'Бета-лаб (тест)',
     multiPv2: 'MultiPV (2 стрелки)',
     multiPv3: 'MultiPV (3 стрелки)',
     showThreat: 'Ответ соперника',
@@ -77,11 +80,12 @@ const I18N = {
     autoMove: 'Auto-jugada',
     bulletMode: 'Modo bala',
     showEval: 'Mostrar eval',
+    arrowColor: 'Color de flecha',
     humanMode: 'Anti-ban / Humanizador',
     targetElo: 'Elo objetivo',
     movetime: 'Tiempo (ms)',
     depth: 'Profundidad (0 = tiempo)',
-    experimental: 'Alpha Lab (inestable)',
+    experimental: 'Beta Lab (vista previa)',
     multiPv2: 'MultiPV (2 flechas)',
     multiPv3: 'MultiPV (3 flechas)',
     showThreat: 'Respuesta rival',
@@ -116,6 +120,7 @@ const CHECKBOX_KEYS = [
 
 const engineEl = document.getElementById('engine');
 const langEl = document.getElementById('lang');
+const arrowColorEl = document.getElementById('arrowColor');
 const targetEloEl = document.getElementById('targetElo');
 const targetEloValEl = document.getElementById('targetEloVal');
 const movetimeEl = document.getElementById('movetime');
@@ -142,6 +147,7 @@ chrome.storage.local.get(DEFAULTS, (cfg) => {
   }
   engineEl.value = cfg.engine;
   langEl.value = cfg.lang;
+  arrowColorEl.value = cfg.arrowColor;
   targetEloEl.value = cfg.targetElo;
   targetEloValEl.textContent = cfg.targetElo;
   movetimeEl.value = cfg.movetimeMs;
@@ -159,6 +165,7 @@ for (const key of CHECKBOX_KEYS) {
 }
 
 engineEl.addEventListener('change', () => chrome.storage.local.set({ engine: engineEl.value }));
+arrowColorEl.addEventListener('input', () => chrome.storage.local.set({ arrowColor: arrowColorEl.value }));
 langEl.addEventListener('change', () => {
   const lang = langEl.value;
   applyLang(lang);

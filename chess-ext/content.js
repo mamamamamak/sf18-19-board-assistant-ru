@@ -7,6 +7,7 @@
     bulletMode: false,
     humanMode: false,
     targetElo: 1800,
+    arrowColor: '#00dc82',
     multiPv2: false,
     multiPv3: false,
     showThreat: false,
@@ -303,7 +304,7 @@
       marker.appendChild(poly);
       return marker;
     };
-    defs.appendChild(makeMarker('sf19-arrowhead', 'rgba(0, 220, 130, 0.88)'));
+    defs.appendChild(makeMarker('sf19-arrowhead', hexToRgba(config.arrowColor, 0.9)));
     defs.appendChild(makeMarker('sf19-arrowhead-alt', 'rgba(56, 189, 248, 0.78)'));
     defs.appendChild(makeMarker('sf19-arrowhead-alt3', 'rgba(192, 132, 252, 0.75)'));
     defs.appendChild(makeMarker('sf19-arrowhead-threat', 'rgba(251, 146, 60, 0.82)'));
@@ -356,6 +357,15 @@
     svg.appendChild(line);
   }
 
+  function hexToRgba(hex, alpha) {
+    const clean = (hex || '#00dc82').replace('#', '');
+    if (clean.length !== 6) return `rgba(0, 220, 130, ${alpha})`;
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+
   function playPingSound() {
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -393,8 +403,11 @@
     const svg = ensureOverlay(board);
     const flipped = isFlipped(board);
 
+    const mainMarkerPoly = svg.querySelector('#sf19-arrowhead polygon');
+    if (mainMarkerPoly) mainMarkerPoly.setAttribute('fill', hexToRgba(config.arrowColor, 0.92));
+
     if (config.squareHighlight) {
-      highlightSquare(svg, flipped, uciMove.slice(0, 2), 'rgba(0, 220, 130, 0.24)');
+      highlightSquare(svg, flipped, uciMove.slice(0, 2), hexToRgba(config.arrowColor, 0.24));
       highlightSquare(svg, flipped, uciMove.slice(2, 4), 'rgba(56, 189, 248, 0.28)');
     }
     if (config.multiPv3 && altMove3 && altMove3 !== uciMove && altMove3 !== altMove) {
@@ -406,7 +419,7 @@
     if (config.showThreat && ponderMove) {
       drawArrow(svg, flipped, ponderMove, 'rgba(251, 146, 60, 0.78)', 10, 'sf19-arrowhead-threat', true);
     }
-    drawArrow(svg, flipped, uciMove, 'rgba(0, 220, 130, 0.85)', 16, 'sf19-arrowhead');
+    drawArrow(svg, flipped, uciMove, hexToRgba(config.arrowColor, 0.88), 16, 'sf19-arrowhead');
 
     if (config.evalBar && evalInfo) {
       const sign = turn === 'b' ? -1 : 1;
