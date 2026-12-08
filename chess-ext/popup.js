@@ -24,6 +24,9 @@ const DEFAULTS = {
 
 const I18N = {
   en: {
+    tabCore: 'Core',
+    tabEngine: 'Engine',
+    tabPro: 'Pro Lab',
     enabled: 'Enabled (Alt+X)',
     engine: 'Engine',
     lang: 'Language',
@@ -35,7 +38,6 @@ const I18N = {
     targetElo: 'Target Elo',
     movetime: 'Movetime (ms)',
     depth: 'Fixed Depth (0 = time)',
-    experimental: 'Beta Lab (preview)',
     multiPv2: 'MultiPV (2 arrows)',
     multiPv3: 'MultiPV (3 arrows)',
     showThreat: 'Opponent reply',
@@ -44,11 +46,14 @@ const I18N = {
     liveStream: 'Live stream depth',
     endgameTurbo: 'Endgame depth 14',
     soundPing: 'Mate sound ping',
-    premoveBeta: 'Auto-premove (beta)',
+    premoveBeta: 'Auto-premove',
     humanizeDelay: 'Auto-move jitter',
     help: 'Help / About'
   },
   ru: {
+    tabCore: 'Основное',
+    tabEngine: 'Движок',
+    tabPro: 'Pro-лаб',
     enabled: 'Включено (Alt+X)',
     engine: 'Движок',
     lang: 'Язык',
@@ -60,7 +65,6 @@ const I18N = {
     targetElo: 'Целевой Elo',
     movetime: 'Время хода (мс)',
     depth: 'Глубина (0 = время)',
-    experimental: 'Бета-лаб (тест)',
     multiPv2: 'MultiPV (2 стрелки)',
     multiPv3: 'MultiPV (3 стрелки)',
     showThreat: 'Ответ соперника',
@@ -69,11 +73,14 @@ const I18N = {
     liveStream: 'Стриминг глубины',
     endgameTurbo: 'Эндшпиль глубина 14',
     soundPing: 'Звук при мате',
-    premoveBeta: 'Авто-премув (бета)',
+    premoveBeta: 'Авто-премув',
     humanizeDelay: 'Рандом-задержка',
     help: 'Справка о программе'
   },
   es: {
+    tabCore: 'Principal',
+    tabEngine: 'Motor',
+    tabPro: 'Pro Lab',
     enabled: 'Activado (Alt+X)',
     engine: 'Motor',
     lang: 'Idioma',
@@ -85,7 +92,6 @@ const I18N = {
     targetElo: 'Elo objetivo',
     movetime: 'Tiempo (ms)',
     depth: 'Profundidad (0 = tiempo)',
-    experimental: 'Beta Lab (vista previa)',
     multiPv2: 'MultiPV (2 flechas)',
     multiPv3: 'MultiPV (3 flechas)',
     showThreat: 'Respuesta rival',
@@ -94,7 +100,7 @@ const I18N = {
     liveStream: 'Profundidad en vivo',
     endgameTurbo: 'Final profundidad 14',
     soundPing: 'Sonido de mate',
-    premoveBeta: 'Auto-premove (beta)',
+    premoveBeta: 'Auto-premove',
     humanizeDelay: 'Retardo aleatorio',
     help: 'Ayuda / Info'
   }
@@ -130,7 +136,7 @@ const depthValEl = document.getElementById('depthVal');
 const verBadgeEl = document.getElementById('verBadge');
 
 const manifest = chrome.runtime.getManifest();
-verBadgeEl.textContent = `v${manifest.version_name || manifest.version}`;
+verBadgeEl.textContent = `v${manifest.version}`;
 
 function applyLang(lang) {
   const dict = I18N[lang] || I18N.en;
@@ -139,6 +145,26 @@ function applyLang(lang) {
     if (dict[key]) el.textContent = dict[key];
   });
 }
+
+document.querySelectorAll('.tab-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const target = btn.getAttribute('data-tab');
+    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
+    btn.classList.add('active');
+    const panel = document.getElementById(`tab-${target}`);
+    if (panel) panel.classList.add('active');
+  });
+});
+
+document.querySelectorAll('.swatch').forEach((sw) => {
+  sw.addEventListener('click', () => {
+    const col = sw.getAttribute('data-color');
+    if (!col) return;
+    arrowColorEl.value = col;
+    chrome.storage.local.set({ arrowColor: col });
+  });
+});
 
 chrome.storage.local.get(DEFAULTS, (cfg) => {
   for (const key of CHECKBOX_KEYS) {

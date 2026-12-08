@@ -4,29 +4,38 @@
   <meta charset="utf-8">
   <style>
     :root {
-      --bg: #0b0c10;
-      --card: #13151d;
-      --card-hover: #181b25;
-      --border: #232736;
-      --text: #eef1f7;
-      --muted: #8b92a8;
+      --bg: #090a0f;
+      --card: rgba(20, 23, 34, 0.92);
+      --border: #252a3d;
+      --text: #f1f4fa;
+      --muted: #8b93ad;
       --accent: #00dc82;
       --cyan: #38bdf8;
+      --purple: #a855f7;
     }
     * { box-sizing: border-box; }
     body {
-      width: 296px;
+      width: 320px;
       margin: 0;
       padding: 0 12px 12px;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 85% 0%, rgba(56, 189, 248, 0.14), transparent 45%),
+        radial-gradient(circle at 10% 100%, rgba(0, 220, 130, 0.12), transparent 45%),
+        var(--bg);
       color: var(--text);
       font-family: system-ui, -apple-system, Segoe UI, sans-serif;
       font-size: 12.5px;
     }
-    .top-bar {
+    .neon-strip {
       height: 3px;
       margin: 0 -12px 10px;
-      background: linear-gradient(90deg, var(--accent), var(--cyan));
+      background: linear-gradient(90deg, var(--accent), var(--cyan), var(--purple), var(--accent));
+      background-size: 200% 100%;
+      animation: slideGrad 4s linear infinite;
+    }
+    @keyframes slideGrad {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
     }
     .header {
       display: flex;
@@ -38,13 +47,13 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      font-weight: 700;
-      font-size: 13.5px;
-      letter-spacing: -0.01em;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: -0.02em;
     }
-    .dot {
-      width: 8px;
-      height: 8px;
+    .pulse {
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       background: var(--accent);
       box-shadow: 0 0 10px var(--accent);
@@ -52,34 +61,47 @@
     .ver-badge {
       font-family: monospace;
       font-size: 11px;
-      padding: 2px 8px;
+      font-weight: 700;
+      padding: 2px 9px;
       border-radius: 999px;
-      background: linear-gradient(135deg, rgba(0, 220, 130, 0.14), rgba(56, 189, 248, 0.14));
-      color: var(--cyan);
-      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: linear-gradient(135deg, rgba(0, 220, 130, 0.16), rgba(56, 189, 248, 0.16));
+      color: var(--accent);
+      border: 1px solid rgba(0, 220, 130, 0.4);
     }
-    input[type="color"] {
-      appearance: none;
-      width: 34px;
-      height: 22px;
-      border: 1px solid #30364a;
-      border-radius: 6px;
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      background: #10121b;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .tab-btn {
       background: transparent;
-      padding: 0;
+      color: var(--muted);
+      border: none;
+      border-radius: 7px;
+      padding: 6px 4px;
+      font-size: 11.5px;
+      font-weight: 700;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
-    input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; }
-    input[type="color"]::-webkit-color-swatch { border: none; border-radius: 4px; }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(0, 220, 130, 0.2), rgba(56, 189, 248, 0.16));
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px rgba(0, 220, 130, 0.4);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 11px;
       padding: 10px 11px;
       margin-bottom: 8px;
-      transition: border-color 0.15s ease;
-    }
-    .card:hover {
-      border-color: #2f3548;
     }
     .row {
       display: flex;
@@ -89,28 +111,25 @@
     }
     .row:last-child { margin-bottom: 0; }
     select {
-      background: #1b1e29;
+      background: #191d2b;
       color: var(--text);
-      border: 1px solid #2e3345;
-      border-radius: 6px;
+      border: 1px solid #30374f;
+      border-radius: 7px;
       padding: 4px 8px;
       font-size: 12px;
       outline: none;
       cursor: pointer;
     }
-    select:focus {
-      border-color: var(--accent);
-    }
     input[type="checkbox"] {
       appearance: none;
       width: 36px;
       height: 19px;
-      background: #232736;
+      background: #23283b;
       border-radius: 999px;
       position: relative;
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
-      border: 1px solid #2e3345;
+      border: 1px solid #323952;
+      transition: background 0.15s, border-color 0.15s;
       flex-shrink: 0;
     }
     input[type="checkbox"]::after {
@@ -121,11 +140,11 @@
       width: 13px;
       height: 13px;
       border-radius: 50%;
-      background: #9ca3b8;
-      transition: transform 0.15s ease, background 0.15s ease;
+      background: #9ca4bc;
+      transition: transform 0.15s, background 0.15s;
     }
     input[type="checkbox"]:checked {
-      background: rgba(0, 220, 130, 0.25);
+      background: rgba(0, 220, 130, 0.26);
       border-color: var(--accent);
     }
     input[type="checkbox"]:checked::after {
@@ -135,56 +154,53 @@
     input[type="range"] {
       width: 100%;
       accent-color: var(--accent);
-      margin: 4px 0 7px;
+      margin: 4px 0 6px;
       cursor: pointer;
     }
     .val {
       color: var(--accent);
       font-family: monospace;
       font-weight: 700;
-      background: rgba(0, 220, 130, 0.1);
+      background: rgba(0, 220, 130, 0.12);
       padding: 1px 6px;
-      border-radius: 4px;
+      border-radius: 5px;
       font-size: 11.5px;
     }
-    details {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 11px;
-      margin-bottom: 8px;
-    }
-    summary {
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 600;
-      color: #facc15;
-      list-style: none;
+    .color-row {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      gap: 6px;
     }
-    summary::after {
-      content: '▾';
-      font-size: 11px;
-      color: var(--muted);
+    .swatch {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.25);
+      cursor: pointer;
+      padding: 0;
     }
-    details[open] summary {
-      margin-bottom: 10px;
-      padding-bottom: 7px;
-      border-bottom: 1px solid var(--border);
+    input[type="color"] {
+      appearance: none;
+      width: 28px;
+      height: 20px;
+      border: 1px solid #343b52;
+      border-radius: 5px;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
     }
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; }
+    input[type="color"]::-webkit-color-swatch { border: none; border-radius: 3px; }
     .btn {
       width: 100%;
       padding: 9px 12px;
-      background: linear-gradient(135deg, rgba(0, 220, 130, 0.16), rgba(56, 189, 248, 0.12));
+      background: linear-gradient(135deg, rgba(0, 220, 130, 0.18), rgba(56, 189, 248, 0.14));
       color: var(--text);
-      border: 1px solid rgba(0, 220, 130, 0.35);
-      border-radius: 8px;
-      font-weight: 600;
+      border: 1px solid rgba(0, 220, 130, 0.4);
+      border-radius: 9px;
+      font-weight: 700;
       font-size: 12px;
       cursor: pointer;
-      transition: transform 0.1s ease, border-color 0.15s ease;
     }
     .btn:hover {
       border-color: var(--accent);
@@ -193,124 +209,141 @@
   </style>
 </head>
 <body>
-  <div class="top-bar"></div>
+  <div class="neon-strip"></div>
   <div class="header">
     <div class="brand">
-      <span class="dot"></span>
-      <span>SF18/19 Assistant</span>
+      <span class="pulse"></span>
+      <span>SF18/19 Cockpit</span>
     </div>
-    <span class="ver-badge" id="verBadge">v1.2.1-beta</span>
+    <span class="ver-badge" id="verBadge">v1.3.0</span>
   </div>
 
-  <div class="card">
-    <div class="row">
-      <label for="enabled" data-i18n="enabled">Enabled</label>
-      <input type="checkbox" id="enabled">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="core" data-i18n="tabCore">Core</button>
+    <button class="tab-btn" data-tab="engine" data-i18n="tabEngine">Engine</button>
+    <button class="tab-btn" data-tab="pro" data-i18n="tabPro">Pro Lab</button>
+  </div>
+
+  <div class="panel active" id="tab-core">
+    <div class="card">
+      <div class="row">
+        <label for="enabled" data-i18n="enabled">Enabled (Alt+X)</label>
+        <input type="checkbox" id="enabled">
+      </div>
+      <div class="row">
+        <label for="engine" data-i18n="engine">Engine</label>
+        <select id="engine">
+          <option value="18">Stockfish 18</option>
+          <option value="19">Stockfish 19</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="lang" data-i18n="lang">Language</label>
+        <select id="lang">
+          <option value="en">English</option>
+          <option value="ru">Русский</option>
+          <option value="es">Español</option>
+        </select>
+      </div>
     </div>
-    <div class="row">
-      <label for="engine" data-i18n="engine">Engine</label>
-      <select id="engine">
-        <option value="18">Stockfish 18</option>
-        <option value="19">Stockfish 19</option>
-      </select>
-    </div>
-    <div class="row">
-      <label for="lang" data-i18n="lang">Language</label>
-      <select id="lang">
-        <option value="en">English</option>
-        <option value="ru">Русский</option>
-        <option value="es">Español</option>
-      </select>
+
+    <div class="card">
+      <div class="row">
+        <label for="autoMove" data-i18n="autoMove">Auto-move</label>
+        <input type="checkbox" id="autoMove">
+      </div>
+      <div class="row">
+        <label for="bulletMode" data-i18n="bulletMode">Bullet mode</label>
+        <input type="checkbox" id="bulletMode">
+      </div>
+      <div class="row">
+        <label for="showEval" data-i18n="showEval">Show Eval</label>
+        <input type="checkbox" id="showEval">
+      </div>
+      <div class="row">
+        <label for="arrowColor" data-i18n="arrowColor">Arrow color</label>
+        <div class="color-row">
+          <button class="swatch" data-color="#00dc82" style="background:#00dc82"></button>
+          <button class="swatch" data-color="#38bdf8" style="background:#38bdf8"></button>
+          <button class="swatch" data-color="#a855f7" style="background:#a855f7"></button>
+          <button class="swatch" data-color="#f43f5e" style="background:#f43f5e"></button>
+          <input type="color" id="arrowColor" value="#00dc82">
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="card">
-    <div class="row">
-      <label for="autoMove" data-i18n="autoMove">Auto-move</label>
-      <input type="checkbox" id="autoMove">
+  <div class="panel" id="tab-engine">
+    <div class="card">
+      <div class="row" style="margin-bottom:2px;">
+        <label for="movetime" data-i18n="movetime">Movetime (ms)</label>
+        <span class="val" id="movetimeVal">350</span>
+      </div>
+      <input type="range" id="movetime" min="100" max="2000" step="50">
+      <div class="row" style="margin-bottom:2px;margin-top:4px;">
+        <label for="depth" data-i18n="depth">Fixed Depth (0 = time)</label>
+        <span class="val" id="depthVal">0</span>
+      </div>
+      <input type="range" id="depth" min="0" max="22" step="1">
     </div>
-    <div class="row">
-      <label for="bulletMode" data-i18n="bulletMode">Bullet mode</label>
-      <input type="checkbox" id="bulletMode">
-    </div>
-    <div class="row">
-      <label for="showEval" data-i18n="showEval">Show Eval</label>
-      <input type="checkbox" id="showEval">
-    </div>
-    <div class="row">
-      <label for="arrowColor" data-i18n="arrowColor">Arrow color</label>
-      <input type="color" id="arrowColor" value="#00dc82">
+
+    <div class="card">
+      <div class="row">
+        <label for="humanMode" data-i18n="humanMode">Anti-ban / Humanizer</label>
+        <input type="checkbox" id="humanMode">
+      </div>
+      <div class="row" style="margin-bottom:2px;">
+        <label for="targetElo" data-i18n="targetElo">Target Elo</label>
+        <span class="val" id="targetEloVal">1800</span>
+      </div>
+      <input type="range" id="targetElo" min="1350" max="2600" step="50">
     </div>
   </div>
 
-  <div class="card">
-    <div class="row">
-      <label for="humanMode" data-i18n="humanMode">Anti-ban / Humanizer</label>
-      <input type="checkbox" id="humanMode">
+  <div class="panel" id="tab-pro">
+    <div class="card">
+      <div class="row">
+        <label for="multiPv2" data-i18n="multiPv2">MultiPV (2 arrows)</label>
+        <input type="checkbox" id="multiPv2">
+      </div>
+      <div class="row">
+        <label for="multiPv3" data-i18n="multiPv3">MultiPV (3 arrows)</label>
+        <input type="checkbox" id="multiPv3">
+      </div>
+      <div class="row">
+        <label for="showThreat" data-i18n="showThreat">Opponent reply</label>
+        <input type="checkbox" id="showThreat">
+      </div>
+      <div class="row">
+        <label for="evalBar" data-i18n="evalBar">Vertical Eval Bar</label>
+        <input type="checkbox" id="evalBar">
+      </div>
+      <div class="row">
+        <label for="squareHighlight" data-i18n="squareHighlight">Square highlight</label>
+        <input type="checkbox" id="squareHighlight">
+      </div>
+      <div class="row">
+        <label for="liveStream" data-i18n="liveStream">Live stream depth</label>
+        <input type="checkbox" id="liveStream">
+      </div>
+      <div class="row">
+        <label for="endgameTurbo" data-i18n="endgameTurbo">Endgame depth 14</label>
+        <input type="checkbox" id="endgameTurbo">
+      </div>
+      <div class="row">
+        <label for="soundPing" data-i18n="soundPing">Mate sound ping</label>
+        <input type="checkbox" id="soundPing">
+      </div>
+      <div class="row">
+        <label for="premoveBeta" data-i18n="premoveBeta">Auto-premove</label>
+        <input type="checkbox" id="premoveBeta">
+      </div>
+      <div class="row">
+        <label for="humanizeDelay" data-i18n="humanizeDelay">Auto-move jitter</label>
+        <input type="checkbox" id="humanizeDelay">
+      </div>
     </div>
-    <div class="row" style="margin-bottom:2px;">
-      <label for="targetElo" data-i18n="targetElo">Target Elo</label>
-      <span class="val" id="targetEloVal">1800</span>
-    </div>
-    <input type="range" id="targetElo" min="1350" max="2600" step="50">
   </div>
-
-  <div class="card">
-    <div class="row" style="margin-bottom:2px;">
-      <label for="movetime" data-i18n="movetime">Movetime (ms)</label>
-      <span class="val" id="movetimeVal">350</span>
-    </div>
-    <input type="range" id="movetime" min="100" max="2000" step="50">
-    <div class="row" style="margin-bottom:2px;margin-top:2px;">
-      <label for="depth" data-i18n="depth">Fixed Depth (0 = time)</label>
-      <span class="val" id="depthVal">0</span>
-    </div>
-    <input type="range" id="depth" min="0" max="22" step="1">
-  </div>
-
-  <details>
-    <summary data-i18n="experimental">Beta Lab (preview)</summary>
-    <div class="row">
-      <label for="multiPv2" data-i18n="multiPv2">MultiPV (2 arrows)</label>
-      <input type="checkbox" id="multiPv2">
-    </div>
-    <div class="row">
-      <label for="multiPv3" data-i18n="multiPv3">MultiPV (3 arrows)</label>
-      <input type="checkbox" id="multiPv3">
-    </div>
-    <div class="row">
-      <label for="showThreat" data-i18n="showThreat">Opponent reply</label>
-      <input type="checkbox" id="showThreat">
-    </div>
-    <div class="row">
-      <label for="evalBar" data-i18n="evalBar">Eval Bar</label>
-      <input type="checkbox" id="evalBar">
-    </div>
-    <div class="row">
-      <label for="squareHighlight" data-i18n="squareHighlight">Square highlight</label>
-      <input type="checkbox" id="squareHighlight">
-    </div>
-    <div class="row">
-      <label for="liveStream" data-i18n="liveStream">Live stream depth</label>
-      <input type="checkbox" id="liveStream">
-    </div>
-    <div class="row">
-      <label for="endgameTurbo" data-i18n="endgameTurbo">Endgame depth 14</label>
-      <input type="checkbox" id="endgameTurbo">
-    </div>
-    <div class="row">
-      <label for="soundPing" data-i18n="soundPing">Mate sound ping</label>
-      <input type="checkbox" id="soundPing">
-    </div>
-    <div class="row">
-      <label for="premoveBeta" data-i18n="premoveBeta">Auto-premove (beta)</label>
-      <input type="checkbox" id="premoveBeta">
-    </div>
-    <div class="row">
-      <label for="humanizeDelay" data-i18n="humanizeDelay">Auto-move jitter</label>
-      <input type="checkbox" id="humanizeDelay">
-    </div>
-  </details>
 
   <button class="btn" id="openHelp" data-i18n="help">Help / About</button>
   <script src="popup.js"></script>
