@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "SF18/19 Board Assistant",
-  "version": "1.3.0",
-  "description": "Stockfish 18 & 19 WASM board overlay and analysis assistant for Chess.com & Lichess",
+  "name": "SF15-19 Board Assistant",
+  "version": "2.0.0",
+  "description": "Stockfish 15-19 WASM board overlay, Brilliant/Complex modes & Chess.com-style move badges for Chess.com & Lichess",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
