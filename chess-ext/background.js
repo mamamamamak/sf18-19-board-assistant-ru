@@ -10,7 +10,7 @@ async function ensureOffscreen() {
   creatingOffscreen = chrome.offscreen.createDocument({
     url: OFFSCREEN_URL,
     reasons: [chrome.offscreen.Reason.WORKERS],
-    justification: 'Run Stockfish 18/19 WASM Web Worker for position evaluation'
+    justification: 'Run Stockfish 15-19 WASM Web Worker for position evaluation'
   });
   try {
     await creatingOffscreen;
@@ -30,7 +30,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       altMove: msg.altMove,
       altMove3: msg.altMove3,
       ponderMove: msg.ponderMove,
-      eval: msg.eval
+      eval: msg.eval,
+      classification: msg.classification || null
     }).catch(() => {});
     return false;
   }
@@ -50,6 +51,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           multiPv: msg.multiPv,
           limitElo: msg.limitElo,
           humanMode: msg.humanMode,
+          brilliantMode: msg.brilliantMode,
+          complexMode: msg.complexMode,
           liveStream: msg.liveStream
         });
         sendResponse(res);
