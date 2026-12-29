@@ -70,8 +70,8 @@
     }
     .tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 5px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
       background: #10121b;
       padding: 4px;
       border-radius: 10px;
@@ -191,6 +191,28 @@
     }
     input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; }
     input[type="color"]::-webkit-color-swatch { border: none; border-radius: 3px; }
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-left: 5px;
+      color: #fff;
+    }
+    .badge-brilliant { background: #1baca6; }
+    .badge-complex { background: #5c8bb0; }
+    .badge-creative { background: #a855f7; }
+    .hotkey-note {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+      margin-top: 6px;
+    }
     .btn {
       width: 100%;
       padding: 9px 12px;
@@ -213,15 +235,16 @@
   <div class="header">
     <div class="brand">
       <span class="pulse"></span>
-      <span>SF18/19 Cockpit</span>
+      <span>SF15-19 Cockpit</span>
     </div>
-    <span class="ver-badge" id="verBadge">v1.3.0</span>
+    <span class="ver-badge" id="verBadge">v2.0.0</span>
   </div>
 
   <div class="tabs">
     <button class="tab-btn active" data-tab="core" data-i18n="tabCore">Core</button>
     <button class="tab-btn" data-tab="engine" data-i18n="tabEngine">Engine</button>
     <button class="tab-btn" data-tab="pro" data-i18n="tabPro">Pro Lab</button>
+    <button class="tab-btn" data-tab="creative" data-i18n="tabCreative">Creative</button>
   </div>
 
   <div class="panel active" id="tab-core">
@@ -233,8 +256,11 @@
       <div class="row">
         <label for="engine" data-i18n="engine">Engine</label>
         <select id="engine">
-          <option value="18">Stockfish 18</option>
           <option value="19">Stockfish 19</option>
+          <option value="18">Stockfish 18</option>
+          <option value="17">Stockfish 17.1</option>
+          <option value="16">Stockfish 16</option>
+          <option value="15">Stockfish 15</option>
         </select>
       </div>
       <div class="row">
@@ -342,6 +368,43 @@
         <label for="humanizeDelay" data-i18n="humanizeDelay">Auto-move jitter</label>
         <input type="checkbox" id="humanizeDelay">
       </div>
+    </div>
+  </div>
+
+  <div class="panel" id="tab-creative">
+    <div class="card">
+      <div class="row">
+        <label for="brilliantMode"><span data-i18n="brilliantMode">Brilliant Mode</span><span class="badge-pill badge-brilliant">!!</span></label>
+        <input type="checkbox" id="brilliantMode">
+      </div>
+      <div class="row">
+        <label for="complexMode"><span data-i18n="complexMode">Hard / Complex Mode</span><span class="badge-pill badge-complex">!</span></label>
+        <input type="checkbox" id="complexMode">
+      </div>
+      <div class="row">
+        <label for="moveBadges" data-i18n="moveBadges">Chess.com Move Badges</label>
+        <input type="checkbox" id="moveBadges">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <label for="threatHeatmap" data-i18n="threatHeatmap">Tactical Heatmap</label>
+        <input type="checkbox" id="threatHeatmap">
+      </div>
+      <div class="row">
+        <label for="evalSparkline" data-i18n="evalSparkline">Eval Sparkline Graph</label>
+        <input type="checkbox" id="evalSparkline">
+      </div>
+      <div class="row">
+        <label for="wdlHud" data-i18n="wdlHud">Win / Draw / Loss %</label>
+        <input type="checkbox" id="wdlHud">
+      </div>
+      <div class="row">
+        <label for="neonGlow" data-i18n="neonGlow">Neon Cyber Glow</label>
+        <input type="checkbox" id="neonGlow">
+      </div>
+      <div class="hotkey-note" data-i18n="panicHint">Stealth Panic: Alt+H hides overlay instantly</div>
     </div>
   </div>
 
