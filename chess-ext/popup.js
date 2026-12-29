@@ -17,6 +17,13 @@ const DEFAULTS = {
   soundPing: false,
   premoveBeta: false,
   humanizeDelay: false,
+  brilliantMode: false,
+  complexMode: false,
+  moveBadges: true,
+  threatHeatmap: false,
+  evalSparkline: false,
+  wdlHud: false,
+  neonGlow: true,
   movetimeMs: 350,
   depth: 0,
   showEval: true
@@ -27,6 +34,7 @@ const I18N = {
     tabCore: 'Core',
     tabEngine: 'Engine',
     tabPro: 'Pro Lab',
+    tabCreative: 'Creative',
     enabled: 'Enabled (Alt+X)',
     engine: 'Engine',
     lang: 'Language',
@@ -48,12 +56,21 @@ const I18N = {
     soundPing: 'Mate sound ping',
     premoveBeta: 'Auto-premove',
     humanizeDelay: 'Auto-move jitter',
+    brilliantMode: 'Brilliant Mode',
+    complexMode: 'Hard / Complex Mode',
+    moveBadges: 'Chess.com Move Badges',
+    threatHeatmap: 'Tactical Heatmap',
+    evalSparkline: 'Eval Sparkline Graph',
+    wdlHud: 'Win / Draw / Loss %',
+    neonGlow: 'Neon Cyber Glow',
+    panicHint: 'Stealth Panic: Alt+H hides overlay instantly',
     help: 'Help / About'
   },
   ru: {
     tabCore: 'Основное',
     tabEngine: 'Движок',
     tabPro: 'Pro-лаб',
+    tabCreative: 'Креатив',
     enabled: 'Включено (Alt+X)',
     engine: 'Движок',
     lang: 'Язык',
@@ -75,12 +92,21 @@ const I18N = {
     soundPing: 'Звук при мате',
     premoveBeta: 'Авто-премув',
     humanizeDelay: 'Рандом-задержка',
+    brilliantMode: 'Бриллиантовый режим',
+    complexMode: 'Сложный режим',
+    moveBadges: 'Значки ходов (!! ! ★ ?? )',
+    threatHeatmap: 'Тепловая карта угроз',
+    evalSparkline: 'График оценки (Sparkline)',
+    wdlHud: 'Шансы Win / Draw / Loss',
+    neonGlow: 'Неоновое свечение',
+    panicHint: 'Стелс-паника: Alt+H мгновенно скрывает оверлей',
     help: 'Справка о программе'
   },
   es: {
     tabCore: 'Principal',
     tabEngine: 'Motor',
     tabPro: 'Pro Lab',
+    tabCreative: 'Creativo',
     enabled: 'Activado (Alt+X)',
     engine: 'Motor',
     lang: 'Idioma',
@@ -102,6 +128,14 @@ const I18N = {
     soundPing: 'Sonido de mate',
     premoveBeta: 'Auto-premove',
     humanizeDelay: 'Retardo aleatorio',
+    brilliantMode: 'Modo Brillante',
+    complexMode: 'Modo Complejo / Difícil',
+    moveBadges: 'Insignias Chess.com',
+    threatHeatmap: 'Mapa de calor táctico',
+    evalSparkline: 'Gráfico de eval',
+    wdlHud: 'Probabilidades W / D / L',
+    neonGlow: 'Brillo Neón Cyber',
+    panicHint: 'Pánico Sigilo: Alt+H oculta el overlay',
     help: 'Ayuda / Info'
   }
 };
@@ -121,7 +155,14 @@ const CHECKBOX_KEYS = [
   'endgameTurbo',
   'soundPing',
   'premoveBeta',
-  'humanizeDelay'
+  'humanizeDelay',
+  'brilliantMode',
+  'complexMode',
+  'moveBadges',
+  'threatHeatmap',
+  'evalSparkline',
+  'wdlHud',
+  'neonGlow'
 ];
 
 const engineEl = document.getElementById('engine');
