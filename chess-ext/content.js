@@ -18,6 +18,13 @@
     premoveBeta: false,
     soundPing: false,
     endgameTurbo: false,
+    brilliantMode: false,
+    complexMode: false,
+    moveBadges: true,
+    threatHeatmap: false,
+    evalSparkline: false,
+    wdlHud: false,
+    neonGlow: true,
     movetimeMs: 350,
     depth: 0,
     showEval: true
@@ -39,6 +46,9 @@
   let halfmoveClock = 0;
   let fullmoveNumber = 1;
   let debounceTimer = null;
+  let stealthHidden = false;
+  let evalHistory = [];
+  let prevWhiteCp = null;
 
   const PIECE_MAP = {
     wp: 'P', wn: 'N', wb: 'B', wr: 'R', wq: 'Q', wk: 'K',
@@ -308,6 +318,27 @@
     defs.appendChild(makeMarker('sf19-arrowhead-alt', 'rgba(56, 189, 248, 0.78)'));
     defs.appendChild(makeMarker('sf19-arrowhead-alt3', 'rgba(192, 132, 252, 0.75)'));
     defs.appendChild(makeMarker('sf19-arrowhead-threat', 'rgba(251, 146, 60, 0.82)'));
+
+    const glow = document.createElementNS('http://www.w3.org/2000/svg', 'filter');
+    glow.setAttribute('id', 'sf19-glow');
+    glow.setAttribute('x', '-25%');
+    glow.setAttribute('y', '-25%');
+    glow.setAttribute('width', '150%');
+    glow.setAttribute('height', '150%');
+    const blur = document.createElementNS('http://www.w3.org/2000/svg', 'feGaussianBlur');
+    blur.setAttribute('stdDeviation', '4');
+    blur.setAttribute('result', 'blur');
+    const merge = document.createElementNS('http://www.w3.org/2000/svg', 'feMerge');
+    const m1 = document.createElementNS('http://www.w3.org/2000/svg', 'feMergeNode');
+    m1.setAttribute('in', 'blur');
+    const m2 = document.createElementNS('http://www.w3.org/2000/svg', 'feMergeNode');
+    m2.setAttribute('in', 'SourceGraphic');
+    merge.appendChild(m1);
+    merge.appendChild(m2);
+    glow.appendChild(blur);
+    glow.appendChild(merge);
+    defs.appendChild(glow);
+
     svg.appendChild(defs);
 
     board.appendChild(svg);
@@ -353,8 +384,154 @@
     line.setAttribute('stroke-width', String(width));
     line.setAttribute('stroke-linecap', 'round');
     if (dashed) line.setAttribute('stroke-dasharray', '18 14');
+    if (config.neonGlow) line.setAttribute('filter', 'url(#sf19-glow)');
     line.setAttribute('marker-end', `url(#${markerId})`);
     svg.appendChild(line);
+  }
+
+  const BADGE_COLORS = {
+    '!!': '#1baca6',
+    '!': '#5c8bb0',
+    '★': '#96bc4b',
+    '✓': '#81b64c',
+    '?!': '#f0c15c',
+    '?': '#e6912c',
+    '??': '#ca3431'
+  };
+
+  function drawMoveBadge(svg, flipped, sq, badge) {
+    if (!sq || sq.length < 2 || !badge) return;
+    const file = sq.charCodeAt(0) - 97;
+    const rank = Number(sq[1]) - 1;
+    const col = flipped ? 7 - file : file;
+    const row = flipped ? rank : 7 - rank;
+    const cx = col * 100 + 82;
+    const cy = row * 100 + 18;
+    const fill = BADGE_COLORS[badge] || '#96bc4b';
+
+    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    circle.setAttribute('class', 'sf19-draw');
+    circle.setAttribute('cx', String(cx));
+    circle.setAttribute('cy', String(cy));
+    circle.setAttribute('r', '15');
+    circle.setAttribute('fill', fill);
+    circle.setAttribute('stroke', '#ffffff');
+    circle.setAttribute('stroke-width', '2');
+    if (config.neonGlow) circle.setAttribute('filter', 'url(#sf19-glow)');
+
+    const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    txt.setAttribute('class', 'sf19-draw');
+    txt.setAttribute('x', String(cx));
+    txt.setAttribute('y', String(cy + 5.5));
+    txt.setAttribute('text-anchor', 'middle');
+    txt.setAttribute('fill', '#ffffff');
+    txt.setAttribute('font-size', badge.length > 1 ? '14' : '16');
+    txt.setAttribute('font-family', 'system-ui, sans-serif');
+    txt.setAttribute('font-weight', '900');
+    txt.textContent = badge;
+
+    svg.appendChild(circle);
+    svg.appendChild(txt);
+  }
+
+  function drawEvalSparkline(svg, history) {
+    if (!history || history.length < 2) return;
+    const x0 = 8;
+    const y0 = 734;
+    const w = 136;
+    const h = 58;
+
+    const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    bg.setAttribute('class', 'sf19-draw');
+    bg.setAttribute('x', String(x0));
+    bg.setAttribute('y', String(y0));
+    bg.setAttribute('width', String(w));
+    bg.setAttribute('height', String(h));
+    bg.setAttribute('rx', '8');
+    bg.setAttribute('fill', 'rgba(12, 14, 20, 0.84)');
+    bg.setAttribute('stroke', 'rgba(255, 255, 255, 0.12)');
+    svg.appendChild(bg);
+
+    const mid = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    mid.setAttribute('class', 'sf19-draw');
+    mid.setAttribute('x1', String(x0 + 6));
+    mid.setAttribute('y1', String(y0 + h / 2));
+    mid.setAttribute('x2', String(x0 + w - 6));
+    mid.setAttribute('y2', String(y0 + h / 2));
+    mid.setAttribute('stroke', 'rgba(255, 255, 255, 0.16)');
+    mid.setAttribute('stroke-dasharray', '3 3');
+    svg.appendChild(mid);
+
+    const pts = history.map((cp, idx) => {
+      const px = x0 + 8 + (idx / (history.length - 1)) * (w - 16);
+      const clamped = Math.max(-600, Math.min(600, cp));
+      const py = y0 + h / 2 - (clamped / 600) * (h / 2 - 8);
+      return `${px.toFixed(1)},${py.toFixed(1)}`;
+    }).join(' ');
+
+    const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+    poly.setAttribute('class', 'sf19-draw');
+    poly.setAttribute('fill', 'none');
+    poly.setAttribute('stroke', '#38bdf8');
+    poly.setAttribute('stroke-width', '2.5');
+    poly.setAttribute('stroke-linecap', 'round');
+    poly.setAttribute('stroke-linejoin', 'round');
+    poly.setAttribute('points', pts);
+    svg.appendChild(poly);
+  }
+
+  function drawWdlHud(svg, evalInfo, turn) {
+    if (!evalInfo) return;
+    const sign = turn === 'b' ? -1 : 1;
+    const cpWhite = evalInfo.mate !== null ? (evalInfo.mate * sign > 0 ? 1500 : -1500) : (evalInfo.cp ?? 0) * sign;
+    const winProb = 1 / (1 + Math.exp(-cpWhite / 180));
+    const drawProb = Math.max(0.04, 0.36 * Math.exp(-(cpWhite * cpWhite) / (320 * 320)));
+    const wPct = Math.round(Math.max(1, Math.min(98, winProb * (1 - drawProb) * 100)));
+    const dPct = Math.round(drawProb * 100);
+    const lPct = Math.max(1, 100 - wPct - dPct);
+
+    const y = 46;
+    const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    bg.setAttribute('class', 'sf19-draw');
+    bg.setAttribute('x', '8');
+    bg.setAttribute('y', String(y));
+    bg.setAttribute('width', '136');
+    bg.setAttribute('height', '26');
+    bg.setAttribute('rx', '6');
+    bg.setAttribute('fill', 'rgba(12, 14, 20, 0.84)');
+    svg.appendChild(bg);
+
+    const barW = 124;
+    const wW = (wPct / 100) * barW;
+    const dW = (dPct / 100) * barW;
+    const lW = Math.max(0, barW - wW - dW);
+
+    const addSeg = (x, width, fill) => {
+      if (width <= 0) return;
+      const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      r.setAttribute('class', 'sf19-draw');
+      r.setAttribute('x', String(x));
+      r.setAttribute('y', String(y + 18));
+      r.setAttribute('width', String(width));
+      r.setAttribute('height', '4');
+      r.setAttribute('fill', fill);
+      svg.appendChild(r);
+    };
+    addSeg(14, wW, '#e2e8f0');
+    addSeg(14 + wW, dW, '#64748b');
+    addSeg(14 + wW + dW, lW, '#334155');
+
+    const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    txt.setAttribute('class', 'sf19-draw');
+    txt.setAttribute('x', '76');
+    txt.setAttribute('y', String(y + 13));
+    txt.setAttribute('text-anchor', 'middle');
+    txt.setAttribute('fill', '#cbd5e1');
+    txt.setAttribute('font-size', '11');
+    txt.setAttribute('font-family', 'monospace');
+    txt.setAttribute('font-weight', 'bold');
+    txt.textContent = `W${wPct}% D${dPct}% L${lPct}%`;
+    svg.appendChild(txt);
   }
 
   function hexToRgba(hex, alpha) {
@@ -396,18 +573,37 @@
     svg.appendChild(rect);
   }
 
-  function renderMove(board, uciMove, evalInfo, turn, altMove, ponderMove, altMove3) {
+  function renderMove(board, uciMove, evalInfo, turn, altMove, ponderMove, altMove3, classification) {
     clearOverlay();
-    if (!uciMove || uciMove.length < 4) return;
+    if (stealthHidden || !uciMove || uciMove.length < 4) return;
 
     const svg = ensureOverlay(board);
     const flipped = isFlipped(board);
 
+    const sign = turn === 'b' ? -1 : 1;
+    const cpWhite = evalInfo
+      ? (evalInfo.mate !== null ? (evalInfo.mate * sign > 0 ? 1000 : -1000) : (evalInfo.cp ?? 0) * sign)
+      : 0;
+    if (evalInfo) {
+      if (evalHistory.length === 0 || Math.abs(evalHistory[evalHistory.length - 1] - cpWhite) > 8) {
+        evalHistory.push(cpWhite);
+        if (evalHistory.length > 16) evalHistory.shift();
+      }
+    }
+
+    const activeColor = config.brilliantMode ? '#1baca6' : (config.complexMode ? '#5c8bb0' : config.arrowColor);
     const mainMarkerPoly = svg.querySelector('#sf19-arrowhead polygon');
-    if (mainMarkerPoly) mainMarkerPoly.setAttribute('fill', hexToRgba(config.arrowColor, 0.92));
+    if (mainMarkerPoly) mainMarkerPoly.setAttribute('fill', hexToRgba(activeColor, 0.92));
+
+    if (config.threatHeatmap) {
+      highlightSquare(svg, flipped, uciMove.slice(2, 4), 'rgba(27, 172, 166, 0.30)');
+      if (ponderMove && ponderMove.length >= 4) {
+        highlightSquare(svg, flipped, ponderMove.slice(2, 4), 'rgba(244, 63, 94, 0.28)');
+      }
+    }
 
     if (config.squareHighlight) {
-      highlightSquare(svg, flipped, uciMove.slice(0, 2), hexToRgba(config.arrowColor, 0.24));
+      highlightSquare(svg, flipped, uciMove.slice(0, 2), hexToRgba(activeColor, 0.24));
       highlightSquare(svg, flipped, uciMove.slice(2, 4), 'rgba(56, 189, 248, 0.28)');
     }
     if (config.multiPv3 && altMove3 && altMove3 !== uciMove && altMove3 !== altMove) {
@@ -419,7 +615,27 @@
     if (config.showThreat && ponderMove) {
       drawArrow(svg, flipped, ponderMove, 'rgba(251, 146, 60, 0.78)', 10, 'sf19-arrowhead-threat', true);
     }
-    drawArrow(svg, flipped, uciMove, hexToRgba(config.arrowColor, 0.88), 16, 'sf19-arrowhead');
+    drawArrow(svg, flipped, uciMove, hexToRgba(activeColor, 0.88), 16, 'sf19-arrowhead');
+
+    let badgeToDraw = classification || '★';
+    if (prevWhiteCp !== null && evalInfo && !config.brilliantMode && !config.complexMode) {
+      const lossForPrevMover = turn === 'w' ? (cpWhite - prevWhiteCp) : (prevWhiteCp - cpWhite);
+      if (lossForPrevMover > 250) badgeToDraw = '??';
+      else if (lossForPrevMover > 110) badgeToDraw = '?';
+      else if (lossForPrevMover > 45) badgeToDraw = '?!';
+    }
+    prevWhiteCp = cpWhite;
+
+    if (config.moveBadges) {
+      drawMoveBadge(svg, flipped, uciMove.slice(2, 4), badgeToDraw);
+    }
+
+    if (config.wdlHud && evalInfo) {
+      drawWdlHud(svg, evalInfo, turn);
+    }
+    if (config.evalSparkline) {
+      drawEvalSparkline(svg, evalHistory);
+    }
 
     if (config.evalBar && evalInfo) {
       const sign = turn === 'b' ? -1 : 1;
@@ -724,7 +940,7 @@
     const pieceCount = fen.split(' ')[0].replace(/[^a-zA-Z]/g, '').length;
     const movetimeMs = config.bulletMode ? Math.min(config.movetimeMs, BULLET_MOVETIME_MS) : config.movetimeMs;
     const depth = config.bulletMode ? 0 : (config.endgameTurbo && pieceCount <= 10 ? Math.max(config.depth, 14) : config.depth);
-    const multiPv = config.multiPv3 ? 3 : ((config.multiPv2 || config.humanMode) ? 2 : 1);
+    const multiPv = (config.multiPv3 || config.brilliantMode || config.complexMode) ? 3 : ((config.multiPv2 || config.humanMode) ? 2 : 1);
 
     chrome.runtime.sendMessage(
       {
@@ -734,6 +950,8 @@
         multiPv,
         limitElo: config.humanMode ? config.targetElo : 0,
         humanMode: config.humanMode,
+        brilliantMode: config.brilliantMode,
+        complexMode: config.complexMode,
         liveStream: config.liveStream,
         movetimeMs,
         depth
@@ -742,7 +960,7 @@
         if (chrome.runtime.lastError || !res?.ok || !res.bestMove) return;
         const currentBoard = getBoard();
         if (currentBoard) {
-          renderMove(currentBoard, res.bestMove, res.eval, turn, res.altMove, res.ponderMove, res.altMove3);
+          renderMove(currentBoard, res.bestMove, res.eval, turn, res.altMove, res.ponderMove, res.altMove3, res.classification);
           tryAutoMove(currentBoard, res.bestMove, fen, turn);
           if (config.premoveBeta && config.autoMove && res.ponderMove && turn !== (isFlipped(currentBoard) ? 'b' : 'w')) {
             setTimeout(() => {
@@ -764,7 +982,7 @@
     if (msg?.type === 'LIVE_EVAL' && msg.fen === lastFen && msg.bestMove) {
       const board = getBoard();
       if (board) {
-        renderMove(board, msg.bestMove, msg.eval, msg.fen.split(' ')[1], msg.altMove, msg.ponderMove, msg.altMove3);
+        renderMove(board, msg.bestMove, msg.eval, msg.fen.split(' ')[1], msg.altMove, msg.ponderMove, msg.altMove3, msg.classification);
       }
     }
   });
@@ -773,6 +991,14 @@
     if (e.altKey && e.code === 'KeyX') {
       const next = !config.enabled;
       chrome.storage.local.set({ enabled: next });
+    } else if (e.altKey && e.code === 'KeyH') {
+      stealthHidden = !stealthHidden;
+      if (stealthHidden) {
+        clearOverlay();
+      } else {
+        lastFen = '';
+        scheduleScan();
+      }
     } else if (e.altKey && e.code === 'KeyM') {
       lastFen = '';
       scheduleScan();
