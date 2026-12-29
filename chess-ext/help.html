@@ -2,7 +2,7 @@
 <html>
 <head>
   <meta charset="utf-8">
-  <title>SF18/19 Board Assistant — Help / Справка</title>
+  <title>SF15-19 Board Assistant v2.0.0 — Help / Справка</title>
   <style>
     body {
       margin: 0;
@@ -72,7 +72,7 @@
 <body>
   <div class="wrap">
     <div class="top">
-      <h1 id="pageTitle">SF18/19 Board Assistant</h1>
+      <h1 id="pageTitle">SF15-19 Board Assistant v2.0.0</h1>
       <div class="tabs">
         <button id="btnRu">Русский</button>
         <button id="btnEn">English</button>
@@ -83,15 +83,15 @@
       <div class="card">
         <h2>О программе</h2>
         <p style="margin:0;">
-          Локальное расширение для Chess.com и Lichess на базе однопоточных WASM-сборок Stockfish 18 и Stockfish 19.
+          Локальное расширение для Chess.com и Lichess на базе однопоточных WASM-сборок Stockfish 15, 16, 17.1, 18 и 19.
           Движок работает полностью офлайн в offscreen-воркере браузера, читает текущую позицию с доски и рисует SVG-подсказку поверх неё.
         </p>
       </div>
       <div class="card">
         <h2>Основные настройки</h2>
         <ul>
-          <li><b>Enabled (Включено)</b> — главный переключатель сканирования доски и отрисовки стрелки.</li>
-          <li><b>Engine (Движок)</b> — выбор между Stockfish 18 (стоит по умолчанию) и Stockfish 19.</li>
+          <li><b>Enabled (Включено)</b> — главный переключатель сканирования доски и отрисовки стрелки (горячая клавиша <code>Alt+X</code>).</li>
+          <li><b>Engine (Движок)</b> — выбор между Stockfish 15, 16, 17.1, 18 (по умолчанию) и 19.</li>
           <li><b>Language (Язык)</b> — язык интерфейса настроек (English, Русский, Español).</li>
           <li><b>Auto-move (Автоход)</b> — автоматически кликает по клеткам лучшего хода в твой ход (по умолчанию выключен).</li>
           <li><b>Bullet mode (Режим пули)</b> — режим минимальной задержки для пули: дебаунс 25 мс, ограничение расчёта до 70 мс и быстрые клики автохода (20 мс).</li>
@@ -101,11 +101,15 @@
         </ul>
       </div>
       <div class="card exp">
-        <h2>Экспериментальные настройки</h2>
+        <h2>Pro Lab и Creative (v2.0.0)</h2>
         <ul>
-          <li><b>MultiPV (2 стрелки)</b> — включает расчёт двух лучших линий: основная рисуется зелёной стрелкой, альтернативная — более тонкой голубой.</li>
-          <li><b>Ответ соперника</b> — рисует пунктирной оранжевой стрелкой ожидаемый лучший ответ соперника после твоего лучшего хода.</li>
-          <li><b>Рандом-задержка</b> — добавляет случайную паузу 40–160 мс перед кликами автохода.</li>
+          <li><b>Бриллиантовый режим (!!)</b> — ищет тактические жертвы и острые форсирующие ходы в MultiPV=3, подсвечивает бирюзовым (#1baca6) и ставит значок !!.</li>
+          <li><b>Сложный режим (!)</b> — избегает упрощающих разменов, выбирая острые и запутанные линии для давления на соперника.</li>
+          <li><b>Значки ходов (!! ! ★ ✓ ?! ? ??)</b> — классификация ходов в стиле Chess.com в правом верхнем углу клетки.</li>
+          <li><b>Тепловая карта угроз</b> — подсвечивает целевую клетку и угрозу соперника.</li>
+          <li><b>График оценки (Sparkline) и Win/Draw/Loss %</b> — мини-график перевеса за 16 позиций и вероятности исхода.</li>
+          <li><b>Неоновое свечение и Стелс-паника (Alt+H)</b> — glow-эффект для стрелок и мгновенное скрытие оверлея по <code>Alt+H</code>.</li>
+          <li><b>MultiPV (2 / 3 стрелки), Ответ соперника, Рандом-задержка</b> — дополнительные линии и анти-бан рандомизация.</li>
         </ul>
       </div>
     </div>
@@ -114,15 +118,15 @@
       <div class="card">
         <h2>About</h2>
         <p style="margin:0;">
-          Local Chess.com &amp; Lichess assistant powered by single-threaded Stockfish 18 and Stockfish 19 WASM builds.
+          Local Chess.com &amp; Lichess assistant powered by single-threaded Stockfish 15, 16, 17.1, 18, and 19 WASM builds.
           The engine runs offline inside a browser offscreen worker, reads the board state from the DOM, and renders an SVG overlay.
         </p>
       </div>
       <div class="card">
         <h2>Main Settings</h2>
         <ul>
-          <li><b>Enabled</b> — master switch for board observation and overlay rendering.</li>
-          <li><b>Engine</b> — switch between Stockfish 18 (default) and Stockfish 19.</li>
+          <li><b>Enabled</b> — master switch for board observation and overlay rendering (<code>Alt+X</code>).</li>
+          <li><b>Engine</b> — switch between Stockfish 15, 16, 17.1, 18 (default), and 19.</li>
           <li><b>Language</b> — popup UI language (English, Русский, Español).</li>
           <li><b>Auto-move</b> — automatically clicks the best move squares on your turn (disabled by default).</li>
           <li><b>Bullet mode</b> — ultra-low latency mode for bullet games: 25 ms debounce, 70 ms search cap, and 20 ms click delay.</li>
@@ -132,11 +136,14 @@
         </ul>
       </div>
       <div class="card exp">
-        <h2>Experimental Settings</h2>
+        <h2>Pro Lab &amp; Creative (v2.0.0)</h2>
         <ul>
-          <li><b>MultiPV (2 arrows)</b> — calculates top 2 lines: best move in green, second-best alternative as a thinner blue arrow.</li>
-          <li><b>Opponent reply</b> — draws a dashed orange arrow showing the opponent's expected best response to your top move.</li>
-          <li><b>Auto-move jitter</b> — adds a random 40–160 ms delay before auto-move clicks.</li>
+          <li><b>Brilliant Mode (!!)</b> — scans MultiPV=3 for tactical sacrifices &amp; forcing shots, highlighting in turquoise (#1baca6) with a !! badge.</li>
+          <li><b>Hard / Complex Mode (!)</b> — avoids simplifying trades and prefers sharp, double-edged lines.</li>
+          <li><b>Chess.com Move Badges (!! ! ★ ✓ ?! ? ??)</b> — live move classification badges in the top-right corner of the destination square.</li>
+          <li><b>Tactical Heatmap, Eval Sparkline &amp; W/D/L %</b> — target/threat square tints, 16-ply eval history graph, and win/draw/loss probabilities.</li>
+          <li><b>Neon Cyber Glow &amp; Stealth Panic (Alt+H)</b> — SVG glow filter on arrows and instant overlay hide/restore on <code>Alt+H</code>.</li>
+          <li><b>MultiPV (2 / 3 arrows), Opponent reply, Auto-move jitter</b> — multi-line analysis and anti-ban timing randomization.</li>
         </ul>
       </div>
     </div>
